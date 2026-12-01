@@ -62,31 +62,21 @@
   }
 
   /* Gitea and invoices: a header and a short list */
-  .shs-tabs, .shs-head {
+  .shs-head {
     display: flex;
     align-items: center;
-    gap: 14px;
+    justify-content: space-between;
     padding-bottom: 10px;
     margin-bottom: 4px;
     border-bottom: 1px solid var(--ss-line);
   }
-  .shs-head { justify-content: space-between; }
   .shs-h { font-size: 13px; font-weight: 600; color: var(--ss-text-strong); }
-  .shs-tab { font-size: 12px; color: var(--ss-text); }
-  .shs-tab[data-on] { color: var(--ss-text-strong); font-weight: 600; }
   .shs-list { display: flex; flex-direction: column; }
+  .shs-repo-head { margin-bottom: 0; padding-bottom: 6px; }
+  .shs-repo-row { padding-block: 5px; }
   .shs-row { height: 32px; }
-  .shs-rowtext { font-size: 12px; color: var(--ss-text-strong); }
-  .shs-meta { font-size: 11px; color: var(--ss-text); }
-
-  /* WeliJayaJaya: a deploy in the terminal */
-  .shs-term {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 14px 16px;
-    font-size: 11px;
-  }
+  .shs-rowtext { font-size: 13px; color: var(--ss-text-strong); }
+  .shs-repo-icon { color: var(--ss-accent); }
 
   /* JobTracker: three status columns */
   .shs-board {

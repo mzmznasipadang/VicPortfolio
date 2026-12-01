@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { BookOpen } from 'lucide-react';
 
-import { Avatar, Badge, Bar, Prompt, Row, Stage, Text, Window } from '@/components/stageshow/kit';
+import { Avatar, Badge, Bar, Row, Stage, Text, Window } from '@/components/stageshow/kit';
 import './self-hosted-shots.css';
 
 // Still product shots for the self-hosted cards (stageshow "pinned, bottom bleed"):
@@ -52,28 +53,20 @@ function PortfolioShot({ height }: { height?: number }) {
   );
 }
 
-const COMMITS = [
-  { title: 'Apply UI/UX critique fixes', time: '2h' },
-  { title: 'Redesign Experience and Stack', time: '1d' },
-  { w: 132 },
-  { w: 108 },
-];
-
 function GiteaShot({ height }: { height?: number }) {
   return (
     <Shot height={height}>
-      <Window className="shs-window" title="victor / VicPortfolio">
+      <Window className="shs-window" url="repo.naspadstudio.id">
         <div className="shs-page">
-          <div className="shs-tabs"><Text className="shs-tab" data-on>Code</Text><Text className="shs-tab">Commits</Text><Text className="shs-tab">Releases</Text></div>
+          <div className="shs-head shs-repo-head"><Text className="shs-h">Repositories</Text><Bar w={52} tone={2} /></div>
           <div className="shs-list">
-            {COMMITS.map((c, i) => (
+            {['VicPortfolio', 'sigantaracargo', 'SigantaraAcars'].map((repository) => (
               <Row
-                className="shs-row"
-                key={i}
-                lead={<Avatar name="Victor Chandra" size={18} tone={i < 2 ? 'accent' : 'ink'} />}
-                meta={c.time ? <Text className="shs-meta">{c.time}</Text> : <Bar w={18} tone={2} />}
+                className="shs-repo-row"
+                key={repository}
+                lead={<BookOpen className="shs-repo-icon" size={14} />}
                 pad={8}
-                title={c.title ? <Text className="shs-rowtext">{c.title}</Text> : <Bar w={c.w!} tone={3} />}
+                title={<Text className="shs-rowtext">{repository}</Text>}
               />
             ))}
           </div>
@@ -95,21 +88,6 @@ function InvoiceShot({ height }: { height?: number }) {
             <Row className="shs-row" meta={<Bar w={30} tone={2} />} pad={8} title={<Bar w={64} tone={3} />} />
             <Row className="shs-row" meta={<Bar w={26} tone={2} />} pad={8} title={<Bar w={52} tone={3} />} />
           </div>
-        </div>
-      </Window>
-    </Shot>
-  );
-}
-
-function DeployShot({ height }: { height?: number }) {
-  return (
-    <Shot height={height}>
-      <Window chrome="terminal" className="shs-window" title="welijayajaya — zsh">
-        <div className="shs-term">
-          <Prompt path="~/welijayajaya">git pull</Prompt>
-          <div className="dim">Already up to date.</div>
-          <Prompt path="~/welijayajaya">docker compose up -d</Prompt>
-          <div className="ok">✔ Container welijayajaya-web  Started</div>
         </div>
       </Window>
     </Shot>
@@ -149,7 +127,6 @@ const SHOTS: Record<string, (p: { height?: number }) => ReactNode> = {
   Portfolio: PortfolioShot,
   Gitea: GiteaShot,
   'Project + Invoice SaaS': InvoiceShot,
-  WeliJayaJaya: DeployShot,
   JobTracker: JobTrackerShot,
 };
 

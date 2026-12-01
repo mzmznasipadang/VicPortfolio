@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 
 import { Badge, Bar, Button, Divider, Icon, Meter, Phone, Text, Window, type PhoneProps } from '@/components/stageshow/kit';
+import { A380Shot, AcarsShot, CargoShot, EfbShot, KolShot } from '@/components/repository-project-shots';
 import { Shot, useSiteTheme } from '@/components/self-hosted-shots';
 import './project-shots.css';
 
@@ -171,6 +172,11 @@ const SHOTS: Record<string, () => ReactNode> = {
   CountDown: CountDownShot,
   ADASayembara: QueueShot,
   AshMap: AshMapShot,
+  'Sigantara Cargo': CargoShot,
+  'Sigantara ACARS': AcarsShot,
+  'IJV Electronic Flight Bag': EfbShot,
+  'A380 for X-Plane 12': A380Shot,
+  'KOL Report': KolShot,
 };
 
 /** The product shot for an app in Selected work, or nothing if it has none. */

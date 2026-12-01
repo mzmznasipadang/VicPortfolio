@@ -8,7 +8,7 @@ import { gsap } from 'gsap';
 import { cn } from '@/lib/utils';
 import { AboutBento } from '@/components/about-bento';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ExperienceTimeline, type Role } from '@/components/experience-timeline';
 import { FilterTabs } from '@/components/filter-tabs';
@@ -30,14 +30,19 @@ const projects = [
   { name: 'CountDown', platforms: ['macOS'], detail: 'A lightweight macOS menu bar app that counts down to upcoming calendar events in real time, with meeting links, snooze controls, and calendar-aware alerts.', stack: 'macOS · Swift', href: 'https://github.com/mzmznasipadang/CountDown' },
   { name: 'ADASayembara', platforms: ['iOS', 'Web'], detail: 'A real-time queue management system for the Shoot & Win event, with live queue status across attendees and admins, QR access, notifications, and protected admin controls.', stack: 'iOS · Web', href: 'https://github.com/mzmznasipadang/ADASayembara' },
   { name: 'AshMap', platforms: ['Web'], detail: 'A live Indonesian volcanic ash advisory map that plots real Darwin VAAC ash polygons, wind vectors, forecast drift, airport impacts, and GIS-ready data.', stack: 'Web · GIS', href: 'https://github.com/mzmznasipadang/ash-map' },
+  { name: 'Sigantara Cargo', platforms: ['Web'], detail: 'A flight simulation tool for planning multi-leg cargo routes, building UTC schedules, and preparing SimBrief dispatches.', stack: 'JavaScript · SimBrief', href: 'https://repo.naspadstudio.id/mzmznasipadang/sigantaracargo' },
+  { name: 'Sigantara ACARS', platforms: ['macOS'], detail: 'A native macOS client that tracks X-Plane flights, records simulator telemetry, and submits pilot reports to Sigantara.', stack: 'SwiftUI · X-Plane', href: 'https://repo.naspadstudio.id/mzmznasipadang/SigantaraAcars' },
+  { name: 'IJV Electronic Flight Bag', platforms: ['Web'], detail: 'A web flight bag for Indonesia Journey Virtual crews, bringing SimBrief dispatches, aviation weather, charts, checklists, and Hoppie ACARS into one workspace.', stack: 'React · PHP', href: 'https://github.com/mzmznasipadang/IJV_EFB' },
+  { name: 'A380 for X-Plane 12', platforms: ['macOS'], detail: 'macOS build and testing support for an unofficial port of the FlyByWire A380X to X-Plane 12.', stack: 'macOS · X-Plane 12', href: 'https://github.com/mzmznasipadang/A380-Xp12-FBW--Mac' },
+  { name: 'KOL Report', platforms: ['Web'], detail: 'A WeliJayaJaya campaign dashboard that organizes creator posts, collects TikTok and Instagram metrics, and exports customizable CSV reports.', stack: 'React · Supabase', href: 'https://github.com/mzmznasipadang/kol-report' },
 ];
 
 const projectFilters = ['All', 'iOS', 'macOS', 'Web'];
+const giteaRepositories = 'https://repo.naspadstudio.id/mzmznasipadang?tab=repositories';
 const selfHosted = [
   { name: 'Portfolio', detail: 'This site, built by me and hosted on my own server.', status: 'Live', href: 'https://victorch.dev' },
-  { name: 'Gitea', detail: 'Private Git hosting for my projects, including this portfolio.', status: 'Live', href: 'https://repo.naspadstudio.id' },
+  { name: 'Gitea', detail: 'My self-hosted Git service for project repositories, including this portfolio.', status: 'Live', href: giteaRepositories, linkLabel: 'Browse repositories' },
   { name: 'Project + Invoice SaaS', detail: 'Project tracking and invoicing in one app.', status: 'Live' },
-  { name: 'WeliJayaJaya', detail: 'Currently in development.', status: 'Ongoing', href: 'https://campaign.welijayajaya.id' },
   { name: 'JobTracker', detail: 'Keeps track of job applications and where each one stands.', status: 'Live', href: 'https://tracking.naspadstudio.id/demo' },
 ];
 // Nav menu: each app under its first platform, then the self-hosted list.
@@ -143,13 +148,19 @@ export default function Home() {
 
       <section className="border-y border-border bg-card" id="work">
         <div className="mx-auto max-w-6xl px-6 py-20 lg:px-8 lg:py-28">
-          <div className="mb-10 flex items-end justify-between gap-6"><div><h2 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Apps, and the servers behind them.</h2></div><a className="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:block" href="https://github.com/mzmznasipadang" rel="noreferrer" target="_blank">View GitHub <ArrowUpRight className="ml-1 inline size-3.5" /></a></div>
+          <div className="mb-10 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <h2 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">Apps, and the servers behind them.</h2>
+            <div className="flex flex-wrap gap-x-5 text-sm font-medium text-muted-foreground [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a]:gap-1 [&>a]:transition-colors [&>a]:hover:text-foreground">
+              <a href="https://github.com/mzmznasipadang" rel="noreferrer" target="_blank">View GitHub <ArrowUpRight className="size-3.5" /></a>
+              <a href={giteaRepositories} rel="noreferrer" target="_blank">Browse Gitea <ArrowUpRight className="size-3.5" /></a>
+            </div>
+          </div>
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4"><FilterTabs label="Filter projects by platform" onChange={selectFilter} options={projectFilters} value={filter} /><p aria-live="polite" className="text-sm text-muted-foreground">{filter === 'All' ? '' : `Showing ${shown.length} of ${projects.length} projects`}</p></div>
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" ref={grid}>
             {projects.map((project) => <Card className="motion-project border border-border bg-background shadow-none transition-transform duration-200 hover:-translate-y-1" hidden={!shown.includes(project)} key={project.name}>
               <CardHeader className="flex-1"><Badge variant="secondary">{project.stack}</Badge><CardTitle className="mt-7 text-2xl tracking-[-0.04em]">{project.name}</CardTitle><CardDescription className="max-w-sm leading-6">{project.detail}</CardDescription></CardHeader>
               <CardContent className="mt-8 p-0"><ProjectShot name={project.name} /></CardContent>
-              <CardFooter><Button nativeButton={false} render={<a aria-label={`View ${project.name} repository`} href={project.href} rel="noreferrer" target="_blank" />} variant="link">View repository <ArrowUpRight /></Button></CardFooter>
+              <CardFooter><a aria-label={`View ${project.name} repository`} className={buttonVariants({ variant: 'link' })} href={project.href} rel="noreferrer" target="_blank">View repository <ArrowUpRight /></a></CardFooter>
             </Card>)}
           </div>
 
@@ -162,7 +173,7 @@ export default function Home() {
                 <div className="flex flex-1 flex-col gap-3 p-5">
                 <div className="flex items-center justify-between gap-3"><span className="text-lg font-semibold tracking-tight">{item.name}</span><Badge variant={item.status === 'Live' ? 'secondary' : 'outline'}>{item.status}</Badge></div>
                 <p className="text-sm leading-6 text-muted-foreground">{item.detail}</p>
-                {item.href && <a aria-label={`Visit ${item.name}`} className="mt-auto inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary" href={item.href} rel="noreferrer" target="_blank">Visit site <ArrowUpRight className="size-3.5" /></a>}
+                {item.href && <a aria-label={item.linkLabel ? `${item.linkLabel} on ${item.name}` : `Visit ${item.name}`} className="mt-auto inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary" href={item.href} rel="noreferrer" target="_blank">{item.linkLabel ?? 'Visit site'} <ArrowUpRight className="size-3.5" /></a>}
                 </div>
               </li>)}
             </ul>
