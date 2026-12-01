@@ -53,7 +53,7 @@ const workMenu: WorkGroup[] = [
 // Header controls share one look with the nav items: same height, the blue hint on hover, press feedback.
 const headerItem = 'flex h-11 min-w-11 items-center justify-center gap-2 rounded-full text-sm font-medium text-muted-foreground transition-[color,background-color,scale] duration-200 hover:bg-ring/15 hover:text-foreground active:scale-[0.97] dark:hover:text-ring';
 const contactLink = 'inline-flex h-14 items-center gap-2 rounded-full px-7 text-base font-medium transition-[background-color,scale] duration-200 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
-const heroTitles = ['iOS Engineer', 'SwiftUI Developer', 'AI Software Engineer', 'Product Builder'];
+const heroTitles = ['iOS Developer', 'SwiftUI Developer', 'AI Software Engineer', 'Product Builder'];
 const experience: Role[] = [
   { org: 'Dotcross AI', period: 'Dec 2025 – Present', role: 'Junior AI Software Engineer', detail: 'Production Python and AWS services, LLM API integration, and monitoring that reduced per-case processing costs by 78%.' },
   { org: 'Apple Developer Academy', period: 'Mar – Dec 2025', role: 'iOS Developer', detail: 'Selected from 10,000+ applicants; shipped six apps, worked in two-week release cycles, and progressed to leading 4-person teams.' },
@@ -131,7 +131,7 @@ export default function Home() {
         <HeroScene />
         <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-6 pb-[22svh] pt-24 lg:grid-cols-[1fr_auto_1fr] lg:gap-12 lg:px-8 lg:pb-[24svh]">
           <div className="motion-hero">
-            <h1 className="text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.04em] sm:text-6xl"><span className="sr-only">Victor Chandra, iOS Engineer</span><MorphTitle words={heroTitles} /></h1>
+            <h1 className="text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.04em] sm:text-6xl"><span className="sr-only">Victor Chandra, {heroTitles[0]}</span><MorphTitle words={heroTitles} /></h1>
             <div className="mt-9 flex flex-wrap gap-3">
               <Button className="rounded-full" nativeButton={false} render={<a aria-label="Jump to selected work" href="#work" />} size="lg">Selected work <ArrowDown /></Button>
               <Button className="rounded-full bg-background/60 backdrop-blur" nativeButton={false} render={<a aria-label="Visit Victor's GitHub profile" href="https://github.com/mzmznasipadang" rel="noreferrer" target="_blank" />} size="lg" variant="outline"><Code2 /> GitHub</Button>
@@ -140,7 +140,7 @@ export default function Home() {
           <Portrait className="motion-aside order-first w-40 justify-self-center sm:w-60 lg:order-none lg:w-72" />
           <aside className="motion-aside lg:max-w-sm lg:justify-self-end">
             <p className="font-medium tracking-tight">Hi, I&apos;m Victor Chandra</p>
-            <p className="mt-3 text-base leading-7 text-black dark:text-white">An iOS engineer trained at Apple Developer Academy. I&apos;ve shipped six Swift and SwiftUI apps, and built delivery automation that cut manual release overhead by 35%.</p>
+            <p className="mt-3 text-base leading-7 text-black dark:text-white">An iOS developer trained at Apple Developer Academy. I&apos;ve shipped six Swift and SwiftUI apps, and built delivery automation that cut manual release overhead by 35%.</p>
             <p className="mt-5 text-sm leading-6 text-muted-foreground">Tangerang Selatan, Indonesia<br />Dotcross AI</p>
           </aside>
         </div>
@@ -202,7 +202,7 @@ export default function Home() {
 
       <section className="mx-auto max-w-6xl px-6 pb-20 lg:px-8 lg:pb-28" id="about">
         <h2 className="max-w-3xl text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">I build the app, and the server it talks to.</h2>
-        <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground">I&apos;m Victor, an iOS engineer trained at the Apple Developer Academy, now writing Python services on AWS at Dotcross AI. Working on both sides is why I run my own homelab: Raspberry Pi nodes hosting the tools and side projects above, built and deployed with Jenkins and Docker.</p>
+        <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground">I&apos;m Victor, an iOS developer trained at the Apple Developer Academy, now writing Python services on AWS at Dotcross AI. Working on both sides is why I run my own homelab: Raspberry Pi nodes hosting the tools and side projects above, built and deployed with Jenkins and Docker.</p>
         <AboutBento />
       </section>
 

@@ -20,13 +20,13 @@ const montserrat = Montserrat({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://victorch.dev'),
-  title: { default: 'Victor Chandra — iOS Engineer', template: '%s | Victor Chandra' },
-  description: 'iOS engineer and software developer building thoughtful mobile products.',
+  title: { default: 'Victor Chandra — iOS Developer', template: '%s | Victor Chandra' },
+  description: 'iOS developer building thoughtful mobile products and the services they depend on.',
   alternates: { canonical: '/' },
   icons: { icon: 'favicon.svg' },
   openGraph: {
-    title: 'Victor Chandra — iOS Engineer',
-    description: 'iOS engineer and software developer building thoughtful mobile products.',
+    title: 'Victor Chandra — iOS Developer',
+    description: 'iOS developer building thoughtful mobile products and the services they depend on.',
     url: '/',
     siteName: 'Victor Chandra',
     type: 'website',
@@ -34,8 +34,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Victor Chandra — iOS Engineer',
-    description: 'iOS engineer and software developer building thoughtful mobile products.',
+    title: 'Victor Chandra — iOS Developer',
+    description: 'iOS developer building thoughtful mobile products and the services they depend on.',
     images: ['/og.png'],
   },
 };
