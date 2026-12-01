@@ -18,8 +18,8 @@ import {
 const STAR_COUNT = 1400;
 
 const palettes = {
-  dark: { star: '#ffffff', glow: '#49bce9', ridgeBack: '#272660', ridgeFront: '#9fb4cf', starAlpha: 1 },
-  light: { star: '#272660', glow: '#49bce9', ridgeBack: '#c6eafa', ridgeFront: '#7fcdee', starAlpha: 0.55 },
+  dark: { star: '#ffffff', glow: '#49bce9', ridgeBack: '#272660', ridgeFront: '#9fb4cf', starAlpha: 1, plane: '#b7d9ee' },
+  light: { star: '#272660', glow: '#49bce9', ridgeBack: '#c6eafa', ridgeFront: '#7fcdee', starAlpha: 0.55, plane: '#516b8c' },
 };
 
 const starVertex = /* glsl */ `
@@ -48,23 +48,36 @@ const starFragment = /* glsl */ `
   }
 `;
 
-// Full-screen quad: two noise ridges, a soft glow above them, and (dark mode) the odd shooting star behind them.
+// Full-screen quad: two noise ridges, a sky glow, and occasional flybys and shooting stars.
 const ridgeFragment = /* glsl */ `
   uniform vec2 uResolution;
   uniform vec2 uMeteorHead;
   uniform vec2 uMeteorDir;
   uniform float uMeteorLen;
   uniform float uMeteorAlpha;
+  uniform float uFlybyProgress;
   uniform float uTime;
   uniform vec2 uPointer;
   uniform vec3 uBack;
   uniform vec3 uFront;
   uniform vec3 uGlow;
+  uniform vec3 uPlane;
   varying vec2 vUv;
 
   float hash(float n) { return fract(sin(n) * 43758.5453); }
   float noise(float x) { float i = floor(x); float f = fract(x); return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f)); }
   float fbm(float x) { float v = 0.0; float a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(x); x *= 2.1; a *= 0.5; } return v; }
+
+  float segmentDistance(vec2 p, vec2 start, vec2 end) {
+    vec2 line = end - start;
+    return length(p - start - line * clamp(dot(p - start, line) / dot(line, line), 0.0, 1.0));
+  }
+
+  vec4 composite(vec4 background, vec3 foreground, float opacity) {
+    float remaining = background.a * (1.0 - opacity);
+    float alpha = opacity + remaining;
+    return vec4((foreground * opacity + background.rgb * remaining) / max(alpha, 0.0001), alpha);
+  }
 
   void main() {
     float aspect = uResolution.x / uResolution.y;
@@ -87,9 +100,28 @@ const ridgeFragment = /* glsl */ `
       float tail = step(0.0, along) * pow(max(1.0 - along / uMeteorLen, 0.0), 2.0) * smoothstep(1.6 * px, 0.0, across);
       float head = exp(-length(q) / (2.5 * px));
       float m = clamp((tail + head) * uMeteorAlpha, 0.0, 1.0);
-      float a = m + color.a * (1.0 - m);
-      color = vec4((mix(uGlow, vec3(1.0), 0.75) * m + color.rgb * color.a * (1.0 - m)) / max(a, 0.0001), a);
+      color = composite(color, mix(uGlow, vec3(1.0), 0.75), m);
     }
+
+    if (uFlybyProgress >= 0.0) {
+      // CSS pixels keep the silhouette small on high-DPI screens and tall mobile heroes.
+      float trailLength = min(100.0, uResolution.x * 0.17);
+      float planeX = mix(-10.0, uResolution.x + trailLength, uFlybyProgress);
+      float planeY = clamp(uResolution.y * 0.12, 84.0, 104.0);
+      vec2 p = vec2(vUv.x, 1.0 - vUv.y) * uResolution - vec2(planeX, planeY);
+      p.y = abs(p.y);
+      if (p.x > -trailLength && p.x < 9.0 && p.y < 8.0) {
+        float fuselage = segmentDistance(p, vec2(-6.0, 0.0), vec2(6.0, 0.0));
+        float wing = segmentDistance(p, vec2(1.8, 0.0), vec2(-2.7, 6.0));
+        float tail = segmentDistance(p, vec2(-4.3, 0.0), vec2(-7.0, 2.8));
+        float plane = 1.0 - smoothstep(0.35, 1.35, min(fuselage, min(wing, tail)));
+        float behind = -p.x;
+        float fade = smoothstep(6.0, 14.0, behind) * (1.0 - smoothstep(14.0, trailLength, behind));
+        float trail = fade * (1.0 - smoothstep(0.15, 1.15, abs(p.y - 1.8)));
+        color = composite(color, uPlane, max(plane * 0.78, trail * 0.3));
+      }
+    }
+
     float backMask = smoothstep(back + edge, back - edge, vUv.y);
     color = mix(color, vec4(uBack, 1.0), backMask);
     float frontMask = smoothstep(front + edge, front - edge, vUv.y);
@@ -110,7 +142,7 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.autoClear = false;
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Stars
   const starScene = new Scene();
@@ -155,6 +187,8 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
       uBack: { value: new Color() },
       uFront: { value: new Color() },
       uGlow: { value: new Color() },
+      uPlane: { value: new Color() },
+      uFlybyProgress: { value: -1 },
       uMeteorHead: { value: new Vector2() },
       uMeteorDir: { value: new Vector2(1, 0) },
       uMeteorLen: { value: 0.15 },
@@ -196,8 +230,25 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
     u.uMeteorAlpha.value = Math.sin(Math.PI * progress);
   }
 
+  // Count visible animation time so a hidden tab or theme reveal cannot skip a flyby.
+  let flybyTime = 0;
+  let nextFlyby = 5;
+  function updateFlyby() {
+    const { uFlybyProgress, uResolution } = ridgeMaterial.uniforms;
+    const duration = Math.min(9, Math.max(5, uResolution.value.x / 170));
+    const progress = (flybyTime - nextFlyby) / duration;
+    // Measure the interval from the start of the pass, regardless of its screen-dependent duration.
+    if (progress >= 1) nextFlyby = Math.max(flybyTime, nextFlyby + 10 + Math.random() * 5);
+    uFlybyProgress.value = progress >= 0 && progress < 1 ? progress : -1;
+  }
+
   function applyTheme() {
-    dark = document.documentElement.classList.contains('dark');
+    const isDark = document.documentElement.classList.contains('dark');
+    if (isDark !== dark) {
+      ridgeMaterial.uniforms.uFlybyProgress.value = -1;
+      nextFlyby = flybyTime + 0.25;
+    }
+    dark = isDark;
     const p = dark ? palettes.dark : palettes.light;
     if (!dark) ridgeMaterial.uniforms.uMeteorAlpha.value = 0;
     // Additive blending vanishes on white, so light mode draws stars normally.
@@ -208,6 +259,7 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
     ridgeMaterial.uniforms.uBack.value.set(p.ridgeBack);
     ridgeMaterial.uniforms.uFront.value.set(p.ridgeFront);
     ridgeMaterial.uniforms.uGlow.value.set(p.glow);
+    ridgeMaterial.uniforms.uPlane.value.set(p.plane);
   }
   applyTheme();
   const themeObserver = new MutationObserver(applyTheme);
@@ -223,6 +275,7 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
   let running = false;
   let visible = true;
   const start = performance.now();
+  let lastFrame = start;
 
   function render() {
     const t = (performance.now() - start) / 1000;
@@ -234,13 +287,19 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
     starMaterial.uniforms.uTime.value = t;
     ridgeMaterial.uniforms.uTime.value = t;
     ridgeMaterial.uniforms.uPointer.value.copy(pointer);
-    if (running) updateMeteor(t);
+    if (running) {
+      updateMeteor(t);
+      updateFlyby();
+    }
     renderer.clear();
     renderer.render(starScene, camera);
     renderer.render(ridgeScene, ridgeCamera);
   }
 
   function loop() {
+    const now = performance.now();
+    flybyTime += (now - lastFrame) / 1000;
+    lastFrame = now;
     render();
     frame = requestAnimationFrame(loop);
   }
@@ -248,9 +307,22 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
   function updateRunning() {
     // Hold the loop while a theme switch animates, so the reveal isn't competing with a full-screen redraw every frame.
     const switching = document.documentElement.hasAttribute('data-theme-switch');
-    const shouldRun = !reduceMotion && visible && !document.hidden && !switching;
-    if (shouldRun && !running) { running = true; frame = requestAnimationFrame(loop); }
+    const shouldRun = !reducedMotion.matches && visible && !document.hidden && !switching;
+    if (shouldRun && !running) {
+      running = true;
+      lastFrame = performance.now();
+      frame = requestAnimationFrame(loop);
+    }
     if (!shouldRun && running) { running = false; cancelAnimationFrame(frame); }
+  }
+
+  function onMotionChange() {
+    updateRunning();
+    if (reducedMotion.matches) {
+      ridgeMaterial.uniforms.uFlybyProgress.value = -1;
+      ridgeMaterial.uniforms.uMeteorAlpha.value = 0;
+      render();
+    }
   }
 
   function resize() {
@@ -268,6 +340,7 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
   const visibilityObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; updateRunning(); });
   visibilityObserver.observe(host);
   document.addEventListener('visibilitychange', updateRunning);
+  reducedMotion.addEventListener('change', onMotionChange);
   // When the loop is stopped (reduced motion), redraw the still frame on theme change.
   const themeRender = new MutationObserver(() => { updateRunning(); if (!running) render(); });
   themeRender.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme-switch'] });
@@ -283,6 +356,7 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
     visibilityObserver.disconnect();
     window.removeEventListener('pointermove', onPointer);
     document.removeEventListener('visibilitychange', updateRunning);
+    reducedMotion.removeEventListener('change', onMotionChange);
     starGeometry.dispose();
     starMaterial.dispose();
     ridgeGeometry.dispose();
