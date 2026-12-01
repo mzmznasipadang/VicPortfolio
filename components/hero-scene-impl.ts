@@ -55,7 +55,9 @@ const ridgeFragment = /* glsl */ `
   uniform vec2 uMeteorDir;
   uniform float uMeteorLen;
   uniform float uMeteorAlpha;
-  uniform float uFlybyProgress;
+  uniform vec2 uPlanePosition;
+  uniform float uPlaneDirection;
+  uniform float uPlaneTrailLength;
   uniform float uTime;
   uniform vec2 uPointer;
   uniform vec3 uBack;
@@ -103,20 +105,17 @@ const ridgeFragment = /* glsl */ `
       color = composite(color, mix(uGlow, vec3(1.0), 0.75), m);
     }
 
-    if (uFlybyProgress >= 0.0) {
-      // CSS pixels keep the silhouette small on high-DPI screens and tall mobile heroes.
-      float trailLength = min(100.0, uResolution.x * 0.17);
-      float planeX = mix(-10.0, uResolution.x + trailLength, uFlybyProgress);
-      float planeY = clamp(uResolution.y * 0.12, 84.0, 104.0);
-      vec2 p = vec2(vUv.x, 1.0 - vUv.y) * uResolution - vec2(planeX, planeY);
+    if (uPlaneDirection != 0.0) {
+      vec2 p = vec2(vUv.x, 1.0 - vUv.y) * uResolution - uPlanePosition;
+      p.x *= uPlaneDirection;
       p.y = abs(p.y);
-      if (p.x > -trailLength && p.x < 9.0 && p.y < 8.0) {
+      if (p.x > -uPlaneTrailLength && p.x < 9.0 && p.y < 8.0) {
         float fuselage = segmentDistance(p, vec2(-6.0, 0.0), vec2(6.0, 0.0));
         float wing = segmentDistance(p, vec2(1.8, 0.0), vec2(-2.7, 6.0));
         float tail = segmentDistance(p, vec2(-4.3, 0.0), vec2(-7.0, 2.8));
         float plane = 1.0 - smoothstep(0.35, 1.35, min(fuselage, min(wing, tail)));
         float behind = -p.x;
-        float fade = smoothstep(6.0, 14.0, behind) * (1.0 - smoothstep(14.0, trailLength, behind));
+        float fade = smoothstep(6.0, 14.0, behind) * (1.0 - smoothstep(14.0, uPlaneTrailLength, behind));
         float trail = fade * (1.0 - smoothstep(0.15, 1.15, abs(p.y - 1.8)));
         color = composite(color, uPlane, max(plane * 0.78, trail * 0.3));
       }
@@ -137,7 +136,7 @@ const quadVertex = /* glsl */ `
 `;
 
 /** Mounts the hero scene into `canvas`, sized to `host`. Returns a cleanup function. Throws if WebGL is unavailable. */
-export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
+export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement, routeTag: HTMLSpanElement) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: true }) // keeps the stars in theme-switch snapshots;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.autoClear = false;
@@ -188,7 +187,9 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
       uFront: { value: new Color() },
       uGlow: { value: new Color() },
       uPlane: { value: new Color() },
-      uFlybyProgress: { value: -1 },
+      uPlanePosition: { value: new Vector2() },
+      uPlaneDirection: { value: 0 },
+      uPlaneTrailLength: { value: 0 },
       uMeteorHead: { value: new Vector2() },
       uMeteorDir: { value: new Vector2(1, 0) },
       uMeteorLen: { value: 0.15 },
@@ -233,19 +234,56 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
   // Count visible animation time so a hidden tab or theme reveal cannot skip a flyby.
   let flybyTime = 0;
   let nextFlyby = 5;
+  let flyby: { direction: 1 | -1; duration: number } | undefined;
+
+  function clearFlyby() {
+    flyby = undefined;
+    ridgeMaterial.uniforms.uPlaneDirection.value = 0;
+    routeTag.hidden = true;
+  }
+
   function updateFlyby() {
-    const { uFlybyProgress, uResolution } = ridgeMaterial.uniforms;
-    const duration = Math.min(9, Math.max(5, uResolution.value.x / 170));
+    if (flybyTime < nextFlyby) return;
+    const { uPlanePosition, uPlaneDirection, uPlaneTrailLength, uResolution } = ridgeMaterial.uniforms;
+    const { x: width, y: height } = uResolution.value;
+    if (!flyby) {
+      const direction = Math.random() < 0.5 ? 1 : -1;
+      flyby = { direction, duration: Math.min(11, Math.max(8.5, width / 135)) };
+      routeTag.textContent = direction > 0 ? 'CGK → PGK' : 'PGK → CGK';
+      routeTag.toggleAttribute('data-reverse', direction < 0);
+    }
+
+    const { direction, duration } = flyby;
     const progress = (flybyTime - nextFlyby) / duration;
-    // Measure the interval from the start of the pass, regardless of its screen-dependent duration.
-    if (progress >= 1) nextFlyby = Math.max(flybyTime, nextFlyby + 10 + Math.random() * 5);
-    uFlybyProgress.value = progress >= 0 && progress < 1 ? progress : -1;
+    if (progress >= 1) {
+      // Leave at least one second between planes on wide screens.
+      const minInterval = Math.max(10, duration + 1);
+      nextFlyby = Math.max(flybyTime, nextFlyby + minInterval + Math.random() * (15 - minInterval));
+      clearFlyby();
+      return;
+    }
+
+    // Share the plane's CSS-pixel coordinates with the tag so they stay aligned on every screen.
+    const trailLength = Math.min(100, width * 0.17);
+    const offset = -10 + (width + trailLength + 10) * progress;
+    const x = direction > 0 ? offset : width - offset;
+    const y = Math.min(104, Math.max(84, height * 0.12));
+    uPlanePosition.value.set(x, y);
+    uPlaneDirection.value = direction;
+    uPlaneTrailLength.value = trailLength;
+
+    const outside = x < 0 || x > width;
+    if (routeTag.hidden !== outside) routeTag.hidden = outside;
+    if (!outside) {
+      const anchor = direction > 0 ? '' : ' translateX(-100%)';
+      routeTag.style.transform = `translate3d(${x + direction * 11}px, ${y - 7}px, 0)${anchor}`;
+    }
   }
 
   function applyTheme() {
     const isDark = document.documentElement.classList.contains('dark');
     if (isDark !== dark) {
-      ridgeMaterial.uniforms.uFlybyProgress.value = -1;
+      clearFlyby();
       nextFlyby = flybyTime + 0.25;
     }
     dark = isDark;
@@ -319,7 +357,8 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
   function onMotionChange() {
     updateRunning();
     if (reducedMotion.matches) {
-      ridgeMaterial.uniforms.uFlybyProgress.value = -1;
+      clearFlyby();
+      nextFlyby = flybyTime + 5;
       ridgeMaterial.uniforms.uMeteorAlpha.value = 0;
       render();
     }
@@ -350,6 +389,7 @@ export function mountHeroScene(canvas: HTMLCanvasElement, host: HTMLElement) {
 
   return () => {
     cancelAnimationFrame(frame);
+    clearFlyby();
     themeObserver.disconnect();
     themeRender.disconnect();
     resizeObserver.disconnect();
