@@ -1,21 +1,12 @@
 'use client';
 
-import { Menu } from '@base-ui/react/menu';
 import { gsap } from 'gsap';
-import { ChevronDown, Download } from 'lucide-react';
 import { useRef } from 'react';
 
 import { cn } from '@/lib/utils';
 
-const resumes = [
-  // Keep the existing URL while bypassing cached copies of the previous PDF.
-  { label: 'iOS Developer', href: 'victor-chandra-ios-resume.pdf?v=20261201' },
-  { label: 'Backend & Platform', href: 'victor-chandra-backend-platform-resume.pdf' },
-  { label: 'Fullstack Developer', href: 'victor-chandra-fullstack-resume.pdf' },
-];
-
 /**
- * Resume menu trigger whose icon "downloads" on hover or focus: the arrow drops
+ * Resume download link whose icon animates on hover or focus: the arrow drops
  * into the tray, the tray gives a little under the impact, and a fresh arrow
  * settles back in from above, while an underline draws in under the label.
  * Every tween starts from the live value, so leaving mid-way just eases
@@ -52,55 +43,27 @@ export function ResumeButton({ className }: { className?: string }) {
   }
 
   return (
-    <Menu.Root modal={false}>
-      <Menu.Trigger
-        className={cn(className, 'group whitespace-nowrap data-popup-open:bg-ring/15 data-popup-open:text-foreground dark:data-popup-open:text-ring')}
-        data-resume-menu-trigger
-        onBlur={settle}
-        onFocus={play}
-        onPointerEnter={(e) => { if (e.pointerType === 'mouse') play(); }}
-        onPointerLeave={(e) => { if (e.pointerType === 'mouse') settle(); }}
-        type="button"
-      >
-        {/* Lucide's download glyph, split so the arrow and tray can move separately */}
-        <svg aria-hidden className="size-4 shrink-0 overflow-visible" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
-          <g ref={arrow}>
-            <path d="M12 15V3" />
-            <path d="m7 10 5 5 5-5" />
-          </g>
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" ref={tray} />
-        </svg>
-        <span className="relative max-sm:sr-only">
-          Download Resume
-          <span aria-hidden className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 rounded-full bg-ring" ref={line} />
-        </span>
-        <ChevronDown aria-hidden className="hidden size-3.5 shrink-0 transition-transform group-data-popup-open:rotate-180 sm:block" />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner align="end" className="z-50" collisionPadding={12} sideOffset={12}>
-          <Menu.Popup className="w-56 rounded-2xl border border-border bg-card p-1.5 text-card-foreground shadow-lg">
-            {resumes.map(({ label, href }) => (
-              <Menu.LinkItem
-                className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-sm font-medium outline-none first:font-semibold data-highlighted:bg-ring/15 dark:data-highlighted:text-ring"
-                closeOnClick
-                download
-                href={href}
-                key={href}
-              >
-                {label}
-                <Download aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-              </Menu.LinkItem>
-            ))}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-      <noscript>
-        <style>{'[data-resume-menu-trigger] { display: none }'}</style>
-        <a className={className} download href={resumes[0].href}>
-          <Download aria-hidden className="size-4 shrink-0" />
-          <span className="max-sm:sr-only">Download Resume</span>
-        </a>
-      </noscript>
-    </Menu.Root>
+    <a
+      className={cn(className, 'whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring')}
+      download
+      href="victor-chandra-cv.pdf"
+      onBlur={settle}
+      onFocus={play}
+      onPointerEnter={(e) => { if (e.pointerType === 'mouse') play(); }}
+      onPointerLeave={(e) => { if (e.pointerType === 'mouse') settle(); }}
+    >
+      {/* Lucide's download glyph, split so the arrow and tray can move separately */}
+      <svg aria-hidden className="size-4 shrink-0 overflow-visible" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+        <g ref={arrow}>
+          <path d="M12 15V3" />
+          <path d="m7 10 5 5 5-5" />
+        </g>
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" ref={tray} />
+      </svg>
+      <span className="relative max-sm:sr-only">
+        Download Resume
+        <span aria-hidden className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 rounded-full bg-ring" ref={line} />
+      </span>
+    </a>
   );
 }

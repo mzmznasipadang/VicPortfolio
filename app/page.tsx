@@ -140,7 +140,7 @@ export default function Home() {
           <Portrait className="motion-aside order-first w-40 justify-self-center sm:w-60 lg:order-none lg:w-72" />
           <aside className="motion-aside lg:max-w-sm lg:justify-self-end">
             <p className="font-medium tracking-tight">Hi, I&apos;m Victor Chandra</p>
-            <p className="mt-3 text-base leading-7 text-black dark:text-white">An iOS developer trained at Apple Developer Academy. I&apos;ve shipped six Swift and SwiftUI apps, and built delivery automation that cut manual release overhead by 35%.</p>
+            <p className="mt-3 text-base leading-7 text-black dark:text-white">I build native Apple apps, web tools, and production Python services on AWS. At Dotcross AI, I used production telemetry to cut per-case processing costs by 78%.</p>
             <p className="mt-5 text-sm leading-6 text-muted-foreground">Tangerang Selatan, Indonesia<br />Dotcross AI</p>
           </aside>
         </div>
