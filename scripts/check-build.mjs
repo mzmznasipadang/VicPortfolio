@@ -7,7 +7,7 @@ assert.ok(existsSync(index), 'Static export is missing index.html');
 const page = readFileSync(index, 'utf8');
 assert.ok(page.includes('href="favicon.svg"'), 'Static export has an invalid favicon path');
 
-for (const filename of ['victor-chandra-ios-resume.pdf', 'victor-chandra-backend-platform-resume.pdf']) {
+for (const filename of ['victor-chandra-ios-resume.pdf', 'victor-chandra-backend-platform-resume.pdf', 'victor-chandra-fullstack-resume.pdf']) {
   const pdf = readFileSync(new URL(`../dist/client/${filename}`, import.meta.url));
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-', `Static export must serve a PDF at ${filename}`);
 }

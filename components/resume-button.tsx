@@ -11,6 +11,7 @@ const resumes = [
   // Keep the existing URL while bypassing cached copies of the previous PDF.
   { label: 'iOS Developer', href: 'victor-chandra-ios-resume.pdf?v=20261201' },
   { label: 'Backend & Platform', href: 'victor-chandra-backend-platform-resume.pdf' },
+  { label: 'Fullstack Developer', href: 'victor-chandra-fullstack-resume.pdf' },
 ];
 
 /**
