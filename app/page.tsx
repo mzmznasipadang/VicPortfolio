@@ -40,9 +40,9 @@ const projects = [
 const projectFilters = ['All', 'iOS', 'macOS', 'Web'];
 const giteaRepositories = 'https://repo.naspadstudio.id/mzmznasipadang?tab=repositories';
 const selfHosted = [
-  { name: 'Portfolio', detail: 'This site, built by me and hosted on my own server.', status: 'Live', href: 'https://victorch.dev' },
+  { name: 'Portfolio', detail: 'This site, built by me and hosted in my homelab.', status: 'Live', href: 'https://victorch.dev' },
   { name: 'Gitea', detail: 'My self-hosted Git service for project repositories, including this portfolio.', status: 'Live', href: giteaRepositories, linkLabel: 'Browse repositories' },
-  { name: 'Project + Invoice SaaS', detail: 'Project tracking and invoicing in one app.', status: 'Live' },
+  { name: 'Project + Invoice SaaS', detail: 'Project tracking and invoicing in one app.', status: 'Live', href: 'https://invoice.naspadstudio.id' },
   { name: 'JobTracker', detail: 'Keeps track of job applications and where each one stands.', status: 'Live', href: 'https://tracking.naspadstudio.id/demo' },
 ];
 // Nav menu: each app under its first platform, then the self-hosted list.
@@ -165,8 +165,8 @@ export default function Home() {
           </div>
 
           <div className="mt-20 border-t border-border pt-12" id="self-hosted">
-            <h3 className="text-2xl font-semibold tracking-[-0.03em]">Also running on my own server</h3>
-            <p className="mt-2 max-w-xl text-base leading-7 text-muted-foreground">A multi-node Raspberry Pi homelab I run as personal production infrastructure, with containerised services, self-hosted Jenkins CI/CD and a Tailscale mesh for secure remote access.</p>
+            <h3 className="text-2xl font-semibold tracking-[-0.03em]">Also running in my homelab</h3>
+            <p className="mt-2 max-w-xl text-base leading-7 text-muted-foreground">I run several homelab servers for my production services. I deploy containerised apps with self-hosted Jenkins CI/CD and use a Tailscale mesh for secure remote access.</p>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {selfHosted.map((item) => <li className="flex flex-col overflow-hidden rounded-2xl border border-border bg-background" key={item.name}>
                 <SelfHostedShot name={item.name} />
@@ -202,7 +202,7 @@ export default function Home() {
 
       <section className="mx-auto max-w-6xl px-6 pb-20 lg:px-8 lg:pb-28" id="about">
         <h2 className="max-w-3xl text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">I build the app, and the server it talks to.</h2>
-        <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground">I&apos;m Victor, an iOS developer trained at the Apple Developer Academy, now writing Python services on AWS at Dotcross AI. Working on both sides is why I run my own homelab: Raspberry Pi nodes hosting the tools and side projects above, built and deployed with Jenkins and Docker.</p>
+        <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground">I&apos;m Victor, an iOS developer trained at the Apple Developer Academy, now writing Python services on AWS at Dotcross AI. I also host my tools and side projects across several homelab servers, using Jenkins and Docker to build and deploy them.</p>
         <AboutBento />
       </section>
 
